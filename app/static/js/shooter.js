@@ -19,6 +19,29 @@ speedSel.addEventListener("change", () => {
 
 const SHIP_Y = H - 50, SHIP_SPEED = 380, MISSILE_SPEED = 560, COOLDOWN = 0.25, RADIUS = 44, MAX_LIVES = 3;
 
+// Typing defense (?mode=type): meteors show the meaning, type the word to destroy them.
+const TYPE = new URLSearchParams(location.search).get("mode") === "type";
+const answerEl = $("answer");
+
+// Accept "あお (ao)" typed in full, as "あお", or as "ao".
+function answers(term) {
+  const t = term.toLowerCase().trim();
+  const inner = [...t.matchAll(/[(（]([^)）]*)[)）]/g)].map((m) => m[1].trim());
+  return [t, t.replace(/\s*[(（][^)）]*[)）]\s*/g, "").trim(), ...inner].filter(Boolean);
+}
+console.assert(answers("あお (ao)").join() === "あお (ao),あお,ao" && answers("猫").join() === "猫,猫");
+
+if (TYPE) {
+  document.title = "背單字 - 打字防衛";
+  document.querySelector('nav a[href="/shooter.html"]').classList.remove("active");
+  document.querySelector('nav a[href="/shooter.html?mode=type"]').classList.add("active");
+  ovTitle.textContent = "⌨ 打字防衛";
+  ovBody.innerHTML = "隕石上寫著中文意思，在下方輸入對應的<b>單字</b>就能擊落！<br>單字像「あお (ao)」時，只打 あお 或 ao 也可以。隕石落地會損失一條命。";
+  $("hint").textContent = "輸入單字擊落隕石 · Enter 清空";
+  document.querySelector(".question").hidden = true;
+  answerEl.hidden = false;
+}
+
 let allWords = [], queue = [];
 let state = "ready"; // ready | playing | paused | over
 let ship = { x: W / 2 }, missiles = [], meteors = [], particles = [];
@@ -53,20 +76,25 @@ function reset() {
 
 async function newRound() {
   meteors = [];
-  target = await nextTarget();
-  if (state !== "playing") return;
-  $("question").textContent = target.meaning;
-  $("q-img").hidden = !target.image_url;
-  if (target.image_url) $("q-img").src = target.image_url;
-
-  const others = shuffle(allWords.filter((w) => w.id !== target.id && w.term !== target.term));
-  const count = Math.min(others.length + 1, 3 + (Math.random() < 0.5 ? 1 : 0));
-  const words = shuffle([target, ...others.slice(0, count - 1)]);
+  let words;
+  if (TYPE) {
+    words = [await nextTarget(), await nextTarget(), await nextTarget()];
+    if (state !== "playing") return;
+  } else {
+    target = await nextTarget();
+    if (state !== "playing") return;
+    $("question").textContent = target.meaning;
+    $("q-img").hidden = !target.image_url;
+    if (target.image_url) $("q-img").src = target.image_url;
+    const others = shuffle(allWords.filter((w) => w.id !== target.id && w.term !== target.term));
+    const count = Math.min(others.length + 1, 3 + (Math.random() < 0.5 ? 1 : 0));
+    words = shuffle([target, ...others.slice(0, count - 1)]);
+  }
   const lane = W / words.length;
-  const speed = (35 + level * 10) * SPEED_MULT[speedSel.value];
+  const speed = (35 + level * 10) * SPEED_MULT[speedSel.value] * (TYPE ? 0.6 : 1); // typing is slower than aiming
   meteors = words.map((w, i) => ({
     word: w,
-    correct: w.id === target.id,
+    correct: TYPE || w.id === target.id,
     x: lane * i + lane / 2 + (Math.random() - 0.5) * (lane - RADIUS * 2) * 0.6,
     y: -RADIUS - Math.random() * 140,
     vy: speed * (0.85 + Math.random() * 0.3),
@@ -77,29 +105,32 @@ async function newRound() {
 }
 
 function hitCorrect(m) {
+  m.dead = true;
   explode(m.x, m.y, "#7CFC8A");
-  api.result(target.id, true);
+  api.result(m.word.id, true);
   score += 10 + (level - 1) * 2;
   streak++;
   if (streak % 5 === 0) level++;
   updateHud();
-  newRound();
+  if (!TYPE || meteors.every((x) => x.dead)) newRound();
 }
 
 function loseLife(m, reason) {
-  explode(m.x, m.y, "#ff5a4f");
-  api.result(target.id, false);
-  if (!missed.some((w) => w.id === target.id)) missed.push(target);
+  const w = TYPE ? m.word : target;
+  explode(m.x, Math.min(m.y, H - 10), "#ff5a4f");
+  api.result(w.id, false);
+  if (!missed.some((x) => x.id === w.id)) missed.push(w);
   lives--;
   updateHud();
   flash = 0.3;
   if (lives <= 0) return gameOver();
-  if (reason === "landed") newRound();
+  if (reason === "landed" && (!TYPE || meteors.every((x) => x.dead))) newRound();
 }
 
 function gameOver() {
   state = "over";
   flash = 0;
+  answerEl.blur(); // so Space restarts instead of typing a space
   ovTitle.textContent = "Game Over";
   ovBody.innerHTML = `分數：<b>${score}</b>　等級：${level}` +
     (missed.length ? `<br>需要再複習的單字：<ul>${missed.map((w) =>
@@ -114,6 +145,7 @@ function start() {
   state = "playing";
   overlay.hidden = true;
   lastTime = performance.now();
+  if (TYPE) { answerEl.value = ""; answerEl.focus(); }
   newRound();
 }
 
@@ -145,7 +177,7 @@ function update(dt) {
   ship.x = Math.min(W - 25, Math.max(25, ship.x + dir * SHIP_SPEED * dt));
 
   cooldown -= dt;
-  if (keys.Space && cooldown <= 0) {
+  if (!TYPE && keys.Space && cooldown <= 0) {
     missiles.push({ x: ship.x, y: SHIP_Y - 24 });
     cooldown = COOLDOWN;
   }
@@ -175,8 +207,11 @@ function update(dt) {
   // Meteors reaching the ground
   for (const m of meteors) {
     if (m.y - RADIUS > H) {
-      if (m.correct) return loseLife({ x: m.x, y: H - 10 }, "landed");
       m.dead = true; // wrong meteors just leave the screen
+      if (m.correct) {
+        loseLife(m, "landed");
+        if (!TYPE || state !== "playing") return;
+      }
     }
   }
   meteors = meteors.filter((m) => !m.dead);
@@ -232,16 +267,17 @@ function drawMeteor(m) {
   ctx.restore();
 
   // Text (not rotated), shrunk to fit
+  const label = TYPE ? m.word.meaning : m.word.term;
   let size = 24;
   ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`;
   const maxW = RADIUS * 2 - 10;
-  const tw = ctx.measureText(m.word.term).width;
+  const tw = ctx.measureText(label).width;
   if (tw > maxW) { size = Math.max(10, Math.floor((size * maxW) / tw)); ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`; }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,0.75)";
-  ctx.strokeText(m.word.term, 0, 1);
+  ctx.strokeText(label, 0, 1);
   ctx.fillStyle = "#fff";
-  ctx.fillText(m.word.term, 0, 1);
+  ctx.fillText(label, 0, 1);
   ctx.restore();
 }
 
@@ -257,7 +293,7 @@ function draw() {
     ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
   }
   ctx.globalAlpha = 1;
-  if (ship) drawShip();
+  if (!TYPE) drawShip();
 }
 
 function loop(now) {
@@ -273,9 +309,10 @@ function loop(now) {
 
 // ---------- Input ----------
 window.addEventListener("keydown", (e) => {
+  if (e.target === answerEl && state === "playing") return; // let the player type freely
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
   if (e.code === "Space" && (state === "ready" || state === "over") && !ovBtn.hidden && !e.repeat) return start();
-  if (e.code === "KeyP") return togglePause();
+  if (e.code === "KeyP") { e.preventDefault(); return togglePause(); }
   if (!keys[e.code]) fresh.add(e.code);
   keys[e.code] = true;
 });
@@ -286,6 +323,16 @@ window.addEventListener("keyup", (e) => {
 });
 window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; if (state === "playing") togglePause(); });
 ovBtn.addEventListener("click", () => { ovBtn.blur(); start(); });
+
+function checkAnswer(e) {
+  if (state !== "playing" || e.isComposing) return; // wait until the IME commits the text
+  const v = answerEl.value.trim().toLowerCase();
+  const m = meteors.find((x) => !x.dead && answers(x.word.term).includes(v));
+  if (m) { answerEl.value = ""; hitCorrect(m); }
+}
+answerEl.addEventListener("input", checkAnswer);
+answerEl.addEventListener("compositionend", checkAnswer);
+answerEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) answerEl.value = ""; });
 
 lastTime = performance.now();
 requestAnimationFrame(loop);

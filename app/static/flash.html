@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>背單字 - 閃卡</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>📚 背單字</h1>
+    <nav>
+      <a href="/">單字庫</a>
+      <a href="/match.html">配對模式</a>
+      <a href="/shooter.html">戰鬥機模式</a>
+      <a href="/flash.html" class="active">閃卡</a>
+      <a href="/shooter.html?mode=type">打字防衛</a>
+      <a href="/stats.html">學習統計</a>
+    </nav>
+    <span class="spacer"></span>
+    <label>主題 <select id="theme"></select></label>
+  </header>
+
+  <main>
+    <section class="panel flash" id="card">
+      <div class="muted" id="progress"></div>
+      <img id="img" alt="" hidden>
+      <div class="flash-meaning" id="meaning"></div>
+      <div class="flash-term" id="term" hidden></div>
+      <button id="reveal">想好了，看答案（空白鍵）</button>
+      <div class="row" id="grade" hidden>
+        <button class="danger" id="forgot">✗ 忘了（←）</button>
+        <button id="knew">✓ 記得（→）</button>
+      </div>
+    </section>
+
+    <section class="panel overlay-result" id="result" hidden>
+      <h2>這輪結束！</h2>
+      <p id="result-text"></p>
+      <ul id="forgot-list"></ul>
+      <button id="again">再來一輪</button>
+      <a class="btn" href="/stats.html">看統計</a>
+    </section>
+  </main>
+  <script type="module" src="/js/flash.js"></script>
+</body>
+</html>
