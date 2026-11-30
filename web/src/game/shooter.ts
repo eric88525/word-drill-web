@@ -1,4 +1,5 @@
 import { api, shuffle, type Word } from "@/lib/api";
+import { sfx } from "@/lib/sfx";
 
 export const SPEED_MULT: Record<string, number> = { 1: 1.8, 2: 1.35, 3: 1, 4: 0.75, 5: 0.5 }; // 1★ fastest … 5★ slowest
 const SHIP_SPEED = 380, MISSILE_SPEED = 560, COOLDOWN = 0.25, RADIUS = 44;
@@ -72,6 +73,7 @@ export function createShooter(canvas: HTMLCanvasElement, opts: {
   function hitCorrect(m: Meteor) {
     m.dead = true;
     explode(m.x, m.y, "#7CFC8A");
+    sfx.explode();
     api.result(m.word.id, true);
     score += 10 + (level - 1) * 2;
     streak++;
@@ -83,6 +85,7 @@ export function createShooter(canvas: HTMLCanvasElement, opts: {
   function loseLife(m: Meteor, reason: "wrong" | "landed") {
     const w = TYPE ? m.word : target!;
     explode(m.x, Math.min(m.y, H - 10), "#ff5a4f");
+    if (reason === "wrong") sfx.explode(); // shot down the wrong meteor; landing stays silent
     api.result(w.id, false);
     if (!missed.some((x) => x.id === w.id)) missed.push(w);
     lives--;

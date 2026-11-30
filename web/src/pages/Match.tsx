@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api, shuffle, store } from "@/lib/api";
+import { sfx } from "@/lib/sfx";
 
 type Tile = { key: string; id: number; side: "a" | "b"; text: string; img: string | null };
 const clamp = (v: number) => Math.min(8, Math.max(2, v || 4));
@@ -54,9 +55,11 @@ export default function Match() {
     if (!selected || selected.side === t.side) return setSelected(selected?.key === t.key ? null : t);
     setSelected(null);
     if (t.id === selected.id) {
+      sfx.match();
       api.result(t.id, true);
       setDone((d) => new Set(d).add(t.key).add(selected.key));
     } else {
+      sfx.fail();
       api.result(selected.id, false); // the first card picked is the word the player didn't know
       setErrors((n) => n + 1);
       setShaking([t.key, selected.key]);
