@@ -19,7 +19,7 @@ export default function Shooter({ typing = false }: { typing?: boolean }) {
   const [overlay, setOverlay] = useState<Overlay>({
     title: typing ? "⌨ 打字防衛" : "🚀 戰鬥機模式",
     body: typing
-      ? "隕石上寫著中文意思，在下方輸入對應的單字就能擊落！單字像「あお (ao)」時，只打 あお 或 ao 也可以。隕石落地會損失一條命。"
+      ? "隕石上寫著單字，在下方輸入它的中文意思就能擊落！意思有好幾個（像「高的；貴的」）時，打其中一個就可以。隕石落地會損失一條命。"
       : "下方會出現一個意思，擊落寫著對應單字的隕石！打錯或讓正確隕石落地會損失一條命。",
     button: "開始（空白鍵）",
   });
@@ -58,7 +58,7 @@ export default function Shooter({ typing = false }: { typing?: boolean }) {
         <span>分數 {hud.score}</span>
         <span>生命 {"❤".repeat(Math.max(hud.lives, 0)) + "♡".repeat(MAX_LIVES - Math.max(hud.lives, 0))}</span>
         <span>等級 {hud.level}</span>
-        <span className="font-normal opacity-80">{typing ? "輸入單字擊落隕石 · Enter 清空" : "← → 移動 · 空白鍵 發射 · P 暫停"}</span>
+        <span className="font-normal opacity-80">{typing ? "輸入中文意思擊落隕石 · Enter 清空" : "← → 移動 · 空白鍵 發射 · P 暫停"}</span>
       </div>
 
       <div className="relative">
@@ -85,7 +85,7 @@ export default function Shooter({ typing = false }: { typing?: boolean }) {
       </div>
 
       {typing ? (
-        <Input ref={answer} placeholder="輸入單字…" autoComplete="off" aria-label="輸入單字"
+        <Input ref={answer} placeholder="輸入中文意思…" autoComplete="off" aria-label="輸入中文意思"
           className="h-12 bg-background/90 text-center text-xl"
           onInput={onType}
           onCompositionEnd={(e) => { if (game.current?.typeAnswer(e.currentTarget.value)) e.currentTarget.value = ""; }}

@@ -5,13 +5,12 @@ export const SPEED_MULT: Record<string, number> = { 1: 1.8, 2: 1.35, 3: 1, 4: 0.
 const SHIP_SPEED = 380, MISSILE_SPEED = 560, COOLDOWN = 0.25, RADIUS = 44;
 export const MAX_LIVES = 3;
 
-/** Accept "あお (ao)" typed in full, as "あお", or as "ao". */
-export function answers(term: string): string[] {
-  const t = term.toLowerCase().trim();
-  const inner = [...t.matchAll(/[(（]([^)）]*)[)）]/g)].map((m) => m[1].trim());
-  return [t, t.replace(/\s*[(（][^)）]*[)）]\s*/g, "").trim(), ...inner].filter(Boolean);
+/** Typing mode answers: the whole meaning, or any one part of it ("高的；貴的" → "高的" or "貴的"). */
+export function answers(meaning: string): string[] {
+  const t = meaning.trim().toLowerCase();
+  return [t, ...t.split(/[、，,；;／/]/).map((s) => s.trim())].filter(Boolean);
 }
-console.assert(answers("あお (ao)").join() === "あお (ao),あお,ao" && answers("猫").join() === "猫,猫");
+console.assert(answers("高的；貴的").join() === "高的；貴的,高的,貴的" && answers("貓").join() === "貓,貓");
 
 type Meteor = { word: Word; correct: boolean; x: number; y: number; vy: number; rot: number; spin: number; hue: number; dead?: boolean };
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string };
@@ -174,7 +173,7 @@ export function createShooter(canvas: HTMLCanvasElement, opts: {
     ctx.beginPath(); ctx.arc(14, 10, 7, 0, Math.PI * 2); ctx.arc(-16, 14, 5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    const label = TYPE ? m.word.meaning : m.word.term;
+    const label = m.word.term;
     let size = 24;
     ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`;
     const maxW = RADIUS * 2 - 10, tw = ctx.measureText(label).width;
@@ -250,7 +249,7 @@ export function createShooter(canvas: HTMLCanvasElement, opts: {
     typeAnswer(value: string) {
       if (state !== "playing") return false;
       const v = value.trim().toLowerCase();
-      const m = meteors.find((x) => !x.dead && answers(x.word.term).includes(v));
+      const m = meteors.find((x) => !x.dead && answers(x.word.meaning).includes(v));
       if (m) hitCorrect(m);
       return !!m;
     },
