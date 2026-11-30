@@ -1,9 +1,26 @@
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ClientSideRowModelModule, CsvExportModule, ModuleRegistry, QuickFilterModule, themeQuartz, type ColDef, type ICellRendererParams,
+} from "ag-grid-community";
+import { AgGridReact } from "ag-grid-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, type Word } from "@/lib/api";
+
+// Only what this table uses: the full community bundle triples the JS size.
+ModuleRegistry.registerModules([ClientSideRowModelModule, QuickFilterModule, CsvExportModule]);
+
+// Follow the app's shadcn tokens so the grid matches every theme, including dark.
+const gridTheme = themeQuartz.withParams({
+  accentColor: "var(--primary)",
+  backgroundColor: "var(--card)",
+  foregroundColor: "var(--card-foreground)",
+  borderColor: "var(--border)",
+  headerBackgroundColor: "var(--muted)",
+  fontFamily: "inherit",
+  fontSize: 14,
+});
 
 const MODES = [
   ["#/match", "🧩", "配對模式", "自訂多宮格，把單字和意思配成一對"],
@@ -13,11 +30,13 @@ const MODES = [
   ["#/stats", "📊", "學習統計", "每個單字答對 / 答錯幾次"],
 ];
 
+const CSV_HELP = "每列：單字,中文意思,圖片網址（第 3 欄可不填）\n用 Excel 編輯後請「另存新檔 → CSV UTF-8（逗號分隔）」，否則中文會變亂碼。\n中文意思和已有單字重複的會自動略過。";
+
 export default function Library() {
   const [words, setWords] = useState<Word[]>([]);
   const [query, setQuery] = useState("");
   const [msg, setMsg] = useState<{ text: string; error?: boolean }>({ text: "" });
-  const [dragOver, setDragOver] = useState(false);
+  const csvInput = useRef<HTMLInputElement>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const imgTarget = useRef<number | null>(null);
 
@@ -65,9 +84,54 @@ export default function Library() {
     load();
   }
 
-  const dropCsv = (e: DragEvent) => { e.preventDefault(); setDragOver(false); importFile(e.dataTransfer.files[0]); };
-  const q = query.trim().toLowerCase();
-  const shown = q ? words.filter((w) => `${w.term} ${w.meaning}`.toLowerCase().includes(q)) : words;
+  const pickImage = (id: number) => { imgTarget.current = id; imgInput.current?.click(); };
+  const grid = useRef<AgGridReact<Word>>(null);
+
+  /** Export the rows currently shown (search + sort applied) in the same format the importer reads. */
+  function exportCsv() {
+    const csv = grid.current?.api.getDataAsCsv({
+      columnKeys: ["term", "meaning", "image"],
+      processHeaderCallback: (p) => ({ term: "term", meaning: "meaning", image: "image" })[p.column.getColId()] ?? "",
+      processCellCallback: (p) => (p.column.getColId() === "image" ? (p.value ? new URL(p.value, location.href).href : "") : p.value),
+    });
+    if (!csv) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); // BOM so Excel reads UTF-8
+    a.download = "words.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Handlers only use stable setters/refs, so the column defs can be built once.
+  const columns = useMemo<ColDef<Word>[]>(() => [
+    { field: "term", headerName: "單字", flex: 1, minWidth: 120 },
+    { field: "meaning", headerName: "意思", flex: 1, minWidth: 120 },
+    {
+      colId: "image", headerName: "圖片", width: 90, sortable: false,
+      valueGetter: (p) => p.data?.image_url,
+      cellRenderer: ({ data: w }: ICellRendererParams<Word>) => w && (
+        <div className="flex h-full items-center" title="點擊選圖（可替換），或把圖片拖到這裡"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { e.preventDefault(); setImage(w.id, e.dataTransfer.files[0]); }}>
+          {w.image_url ? (
+            <span className="relative inline-block">
+              <img src={w.image_url} alt="" className="size-9 cursor-pointer rounded-md object-cover" onClick={() => pickImage(w.id)} />
+              <button aria-label="移除圖片" onClick={() => removeImage(w.id)}
+                className="absolute -top-1.5 -right-1.5 rounded-full bg-destructive px-1 text-[10px] leading-4 text-white">✕</button>
+            </span>
+          ) : (
+            <Button variant="outline" size="sm" aria-label="加入圖片" onClick={() => pickImage(w.id)}>＋</Button>
+          )}
+        </div>
+      ),
+    },
+    {
+      headerName: "", width: 64, sortable: false,
+      cellRenderer: ({ data: w }: ICellRendererParams<Word>) => w && (
+        <Button variant="ghost" size="sm" aria-label="刪除單字" onClick={() => removeWord(w.id)}>✕</Button>
+      ),
+    },
+  ], []);
 
   return (
     <div className="space-y-4">
@@ -88,85 +152,31 @@ export default function Library() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>匯入 CSV</CardTitle></CardHeader>
-        <CardContent>
-          <div
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={dropCsv}
-            className={`rounded-xl border-2 border-dashed p-5 text-center ${dragOver ? "bg-muted" : ""}`}>
-            <p className="mb-3">把 CSV 檔拖到這裡，或{" "}
-              <label className="inline-block cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground">
-                選擇檔案
-                <input type="file" accept=".csv,text/csv" hidden onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = ""; }} />
-              </label>
-            </p>
-            <div className="inline-block max-w-full overflow-x-auto text-left text-sm text-muted-foreground">
-              <table className="mx-auto [&_td]:px-2.5 [&_td]:py-0.5 [&_td]:whitespace-nowrap [&_th]:px-2.5 [&_th]:whitespace-nowrap">
-                <thead><tr><th>第 1 欄</th><th>第 2 欄</th><th>第 3 欄（可不填）</th></tr></thead>
-                <tbody>
-                  <tr><td>單字</td><td>中文意思</td><td>圖片網址</td></tr>
-                  <tr><td>猫</td><td>貓</td><td>https://…/cat.jpg</td></tr>
-                  <tr><td>食べる</td><td>吃</td><td /></tr>
-                </tbody>
-              </table>
-              <ul className="mt-2 list-disc pl-5">
-                <li>用 Excel 編輯後，「另存新檔 → <b>CSV UTF-8（逗號分隔）</b>」，否則中文會變亂碼。</li>
-                <li>第一列放標題或直接放單字都可以。</li>
-                <li>中文意思和已有單字重複的會自動略過。</li>
-              </ul>
-            </div>
-          </div>
-          <p className={`mt-2 min-h-5 text-sm ${msg.error ? "text-destructive" : ""}`}>{msg.text}</p>
-        </CardContent>
-      </Card>
-
-      <Card>
         <CardHeader className="flex flex-row flex-wrap items-center gap-3">
           <CardTitle>單字列表 <span className="text-sm font-normal text-muted-foreground">（共 {words.length} 個）</span></CardTitle>
           <span className="flex-1" />
           <Input type="search" placeholder="搜尋…" value={query} onChange={(e) => setQuery(e.target.value)} className="w-48" />
+          <Button title={CSV_HELP} onClick={() => csvInput.current?.click()}>匯入 CSV</Button>
+          <Button variant="outline" onClick={exportCsv} disabled={!words.length}>匯出 CSV</Button>
           <Button variant="destructive" onClick={clearAll}>全部刪除</Button>
         </CardHeader>
-        <CardContent className="max-h-[60vh] overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow><TableHead>單字</TableHead><TableHead>意思</TableHead><TableHead title="點擊選圖，或把圖片拖到格子上">圖片</TableHead><TableHead /></TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((w) => (
-                <TableRow key={w.id}>
-                  <TableCell>{w.term}</TableCell>
-                  <TableCell>{w.meaning}</TableCell>
-                  <TableCell
-                    title="點擊選圖（可替換），或把圖片拖到這裡"
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => { e.preventDefault(); setImage(w.id, e.dataTransfer.files[0]); }}>
-                    {w.image_url ? (
-                      <span className="relative inline-block">
-                        <img src={w.image_url} alt="" className="size-10 cursor-pointer rounded-md object-cover"
-                          onClick={() => { imgTarget.current = w.id; imgInput.current?.click(); }} />
-                        <button aria-label="移除圖片" onClick={() => removeImage(w.id)}
-                          className="absolute -top-1.5 -right-1.5 rounded-full bg-destructive px-1 text-[10px] leading-4 text-white">✕</button>
-                      </span>
-                    ) : (
-                      <Button variant="outline" size="sm" aria-label="加入圖片"
-                        onClick={() => { imgTarget.current = w.id; imgInput.current?.click(); }}>＋</Button>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" aria-label="刪除單字" onClick={() => removeWord(w.id)}>✕</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {!shown.length && (
-                <TableRow><TableCell colSpan={4} className="text-muted-foreground">{words.length ? "沒有符合的單字" : "還沒有單字，先匯入 CSV 吧！"}</TableCell></TableRow>
-              )}
-            </TableBody>
-          </Table>
+        {msg.text && <p className={`px-6 text-sm ${msg.error ? "text-destructive" : ""}`}>{msg.text}</p>}
+        <CardContent className="h-[60vh]">
+          <AgGridReact<Word>
+            ref={grid}
+            theme={gridTheme}
+            rowData={words}
+            columnDefs={columns}
+            getRowId={(p) => String(p.data.id)}
+            quickFilterText={query}
+            rowHeight={48}
+            overlayNoRowsTemplate="還沒有單字，先匯入 CSV 吧！"
+          />
         </CardContent>
       </Card>
 
+      <input ref={csvInput} type="file" accept=".csv,text/csv" hidden
+        onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={imgInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden
         onChange={(e) => { setImage(imgTarget.current!, e.target.files?.[0]); e.target.value = ""; }} />
     </div>
