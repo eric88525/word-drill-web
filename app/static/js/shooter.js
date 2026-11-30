@@ -8,6 +8,15 @@ const W = canvas.width, H = canvas.height;
 const $ = (id) => document.getElementById(id);
 const overlay = $("overlay"), ovTitle = $("ov-title"), ovBody = $("ov-body"), ovBtn = $("ov-btn");
 
+// Speed stars: 1 = fastest … 5 = slowest; 3 = the original speed.
+const SPEED_MULT = { 1: 1.8, 2: 1.35, 3: 1, 4: 0.75, 5: 0.5 };
+const speedSel = $("speed");
+try { speedSel.value = localStorage.getItem("shooterSpeed") || "3"; } catch {}
+speedSel.addEventListener("change", () => {
+  try { localStorage.setItem("shooterSpeed", speedSel.value); } catch {}
+  speedSel.blur(); // so Space starts the game instead of reopening the list
+});
+
 const SHIP_Y = H - 50, SHIP_SPEED = 380, MISSILE_SPEED = 560, COOLDOWN = 0.25, RADIUS = 44, MAX_LIVES = 3;
 
 let allWords = [], queue = [];
@@ -54,7 +63,7 @@ async function newRound() {
   const count = Math.min(others.length + 1, 3 + (Math.random() < 0.5 ? 1 : 0));
   const words = shuffle([target, ...others.slice(0, count - 1)]);
   const lane = W / words.length;
-  const speed = 35 + level * 10;
+  const speed = (35 + level * 10) * SPEED_MULT[speedSel.value];
   meteors = words.map((w, i) => ({
     word: w,
     correct: w.id === target.id,
