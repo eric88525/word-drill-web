@@ -109,7 +109,14 @@ def weighted_pick(words, n):
 @app.post("/api/import")
 def import_csv(file: UploadFile):  # sync on purpose: image downloads block, so run in the threadpool
     rows, bad = parse_csv(file.file.read())
-    inserted = db.insert_many([(t, m) for t, m, _ in rows])
+    # Skip rows whose meaning already exists in the DB or earlier in this file.
+    seen = {r["meaning"] for r in db.query("SELECT meaning FROM words")}
+    new_rows = []
+    for term, meaning, _ in rows:
+        if meaning not in seen:
+            seen.add(meaning)
+            new_rows.append((term, meaning))
+    inserted = db.insert_many(new_rows)
     ok = failed = 0
     for term, meaning, url in rows:
         if not url:

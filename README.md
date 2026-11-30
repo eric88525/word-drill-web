@@ -25,7 +25,7 @@ docker compose up --build -d
 
 ## CSV 格式
 
-UTF-8 編碼，每列：`單字,意思[,圖片網址]`。第一列標題（`term,meaning`）可有可無，重複的單字會自動略過。
+UTF-8 編碼，每列：`單字,意思[,圖片網址]`。第一列標題（`term,meaning`）可有可無。意思（中文）和已有單字相同的列會略過，同一個檔案裡重複的意思只取第一個。
 
 ```csv
 term,meaning,image
