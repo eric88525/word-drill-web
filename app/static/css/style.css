@@ -143,6 +143,10 @@ td .del { padding: 2px 8px; }
   border-radius: 12px; padding: 20px; text-align: center;
 }
 .dropzone.over { background: rgba(127, 127, 127, 0.15); }
+.csv-help { font-size: 0.85rem; text-align: left; display: inline-block; max-width: 100%; overflow-x: auto; }
+.csv-help table { width: auto; margin: 0 auto; }
+.csv-help th, .csv-help td { padding: 3px 10px; background: transparent; position: static; white-space: nowrap; }
+.csv-help ul { margin: 8px 0 0; padding-left: 1.2em; }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .mode-card {
   display: block; padding: 20px; border-radius: 14px;

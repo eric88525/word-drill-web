@@ -46,7 +46,21 @@
       <h2>匯入 CSV</h2>
       <div class="dropzone" id="dropzone">
         <p>把 CSV 檔拖到這裡，或 <label class="btn">選擇檔案<input type="file" id="file" accept=".csv,text/csv" hidden></label></p>
-        <p class="muted">格式：每列 <code>單字,意思</code>，可加第三欄圖片網址（例：<code>猫,貓,https://…/cat.jpg</code>），UTF-8 編碼，第一列標題可有可無。意思（中文）和已有單字相同的列會自動略過。</p>
+        <div class="csv-help muted">
+          <table>
+            <thead><tr><th>第 1 欄</th><th>第 2 欄</th><th>第 3 欄（可不填）</th></tr></thead>
+            <tbody>
+              <tr><td>單字</td><td>中文意思</td><td>圖片網址</td></tr>
+              <tr><td>猫</td><td>貓</td><td>https://…/cat.jpg</td></tr>
+              <tr><td>食べる</td><td>吃</td><td></td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li>用 Excel 編輯後，「另存新檔 → <b>CSV UTF-8（逗號分隔）</b>」，否則中文會變亂碼。</li>
+            <li>第一列放標題或直接放單字都可以。</li>
+            <li>中文意思和已有單字重複的會自動略過。</li>
+          </ul>
+        </div>
       </div>
       <div class="msg" id="import-msg"></div>
     </section>
