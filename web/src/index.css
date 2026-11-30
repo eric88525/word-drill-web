@@ -1,0 +1,194 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', "Noto Sans JP", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/* ---------- Themes: background art + accent (shadcn --primary) ---------- */
+body {
+  min-height: 100vh;
+  background: var(--deco, none), var(--bg, var(--background));
+  background-attachment: fixed;
+}
+body[data-theme="forest"] {
+  --bg: linear-gradient(180deg, #8fd0a0 0%, #3f8f55 55%, #1f4d2b 100%);
+  --deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='220'%3E%3Cpolygon points='40,60 10,160 70,160' fill='%23175a2a' opacity='.55'/%3E%3Cpolygon points='120,90 85,200 155,200' fill='%230f4220' opacity='.5'/%3E%3Crect x='36' y='160' width='8' height='30' fill='%23402a14' opacity='.5'/%3E%3C/svg%3E") repeat-x bottom / 160px 220px;
+  --primary: #2f7d3c; --primary-foreground: #fff;
+  --tile-a: #fbfdf6; --tile-b: #dff0d4;
+}
+body[data-theme="desert"] {
+  --bg: linear-gradient(180deg, #ffd89b 0%, #f4a65d 55%, #c9733a 100%);
+  --deco: radial-gradient(ellipse 60% 18% at 20% 100%, #d98c4a 60%, transparent 61%),
+          radial-gradient(ellipse 70% 22% at 85% 100%, #b8642c 60%, transparent 61%),
+          radial-gradient(circle at 80% 15%, #fff4c2 0 40px, transparent 42px);
+  --primary: #b35a1f; --primary-foreground: #fff;
+  --tile-a: #fffaf0; --tile-b: #ffe7c4;
+}
+body[data-theme="space"] {
+  --bg: radial-gradient(ellipse at 30% 20%, #2b1e5c 0%, #0b0b24 55%, #02020a 100%);
+  --deco: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+          radial-gradient(1px 1px at 90px 120px, #fff, transparent),
+          radial-gradient(1.5px 1.5px at 160px 60px, #cde, transparent),
+          radial-gradient(1px 1px at 60px 170px, #fff, transparent),
+          radial-gradient(2px 2px at 140px 190px, #ffd, transparent);
+  --primary: #7b5cff; --primary-foreground: #fff;
+  --tile-a: #241f55; --tile-b: #1b3b5a;
+  background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, auto;
+  animation: twinkle 60s linear infinite;
+}
+@keyframes twinkle { to { background-position: 0 400px, 0 400px, 0 400px, 0 400px, 0 400px, 0 0; } }
+body[data-theme="ocean"] {
+  --bg: linear-gradient(180deg, #7fd8f0 0%, #1f8fbf 50%, #0b3d66 100%);
+  --deco: radial-gradient(circle at 10% 80%, rgba(255,255,255,.25) 0 6px, transparent 7px),
+          radial-gradient(circle at 15% 70%, rgba(255,255,255,.2) 0 4px, transparent 5px),
+          radial-gradient(circle at 88% 85%, rgba(255,255,255,.25) 0 8px, transparent 9px);
+  --primary: #0e6ea8; --primary-foreground: #fff;
+  --tile-a: #f4fcff; --tile-b: #d3effa;
+}
+body[data-theme="sakura"] {
+  --bg: linear-gradient(180deg, #ffe4ee 0%, #f7b6cc 60%, #d97a9c 100%);
+  --deco: radial-gradient(ellipse 6px 4px at 30px 40px, #fff0f5, transparent),
+          radial-gradient(ellipse 5px 3px at 120px 90px, #ffd1e0, transparent),
+          radial-gradient(ellipse 6px 4px at 80px 150px, #fff, transparent);
+  --primary: #c2477a; --primary-foreground: #fff;
+  --tile-a: #fffafc; --tile-b: #ffe1ec;
+  background-size: 160px 180px, 160px 180px, 160px 180px, auto;
+}
+body[data-theme="snow"] {
+  --bg: linear-gradient(180deg, #dfe9f5 0%, #b8cde3 60%, #8aa6c4 100%);
+  --deco: radial-gradient(2px 2px at 25px 25px, #fff, transparent),
+          radial-gradient(3px 3px at 100px 80px, #fff, transparent),
+          radial-gradient(2px 2px at 60px 140px, #fff, transparent);
+  --primary: #3d6e9e; --primary-foreground: #fff;
+  --tile-a: #ffffff; --tile-b: #e6f0fb;
+  background-size: 150px 150px, 150px 150px, 150px 150px, auto;
+  animation: snowfall 20s linear infinite;
+}
+@keyframes snowfall { to { background-position: 0 300px, 0 300px, 0 300px, 0 0; } }
+
+@keyframes shake { 0%, 100% { translate: 0; } 25% { translate: -6px; } 75% { translate: 6px; } }
+.shake { animation: shake .35s; }

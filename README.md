@@ -60,19 +60,21 @@ term,meaning,image
 ## 專案結構
 
 ```
-docker-compose.yml     MariaDB + app 兩個容器
-app/main.py            FastAPI：匯入 CSV、單字 / 圖片 / 統計 API、加權抽題
-app/db.py              MariaDB 連線與建表
-app/static/            前端（純 HTML / CSS / JS，不需建置）
-  index.html           單字庫（匯入、列表、圖片）
-  match.html           配對模式
-  shooter.html         戰鬥機模式；?mode=type 為打字防衛
-  flash.html           閃卡
-  stats.html           學習統計
-sample/words.csv       範例單字
+docker-compose.yml       MariaDB + app 兩個容器
+app/Dockerfile           兩階段建置：Node 建置前端 → Python 映像提供 API 與前端
+app/main.py              FastAPI：匯入 CSV、單字 / 圖片 / 統計 API、加權抽題
+app/db.py                MariaDB 連線與建表
+web/                     前端：React + TypeScript + Tailwind + shadcn/ui（Vite）
+  src/App.tsx            版面、主題、路由（#/match 這種網址）
+  src/pages/             Library、Match、Shooter（含打字防衛）、Flash、Stats
+  src/game/shooter.ts    戰鬥機 / 打字防衛的遊戲迴圈（canvas）
+  src/components/ui/     shadcn 元件
+sample/words.csv         範例單字
 ```
 
-修改 `app/` 底下的檔案後，要重新建置才會生效：
+各頁網址：`#/`（單字庫）、`#/match`、`#/shooter`、`#/type`、`#/flash`、`#/stats`。
+
+不需要在本機安裝 Node.js：前端在 Docker 裡建置。修改 `app/` 或 `web/` 底下的檔案後，重新建置才會生效：
 
 ```powershell
 docker compose up --build -d app

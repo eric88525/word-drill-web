@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 app/images/
+web/node_modules/
+web/dist/
+app/static/

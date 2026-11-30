@@ -19,7 +19,9 @@ services:
       retries: 20
 
   app:
-    build: ./app
+    build:
+      context: .
+      dockerfile: app/Dockerfile
     restart: unless-stopped
     environment:
       DB_HOST: db
