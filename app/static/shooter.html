@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>背單字 - 戰鬥機模式</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>📚 背單字</h1>
+    <nav>
+      <a href="/">單字庫</a>
+      <a href="/match.html">配對模式</a>
+      <a href="/shooter.html" class="active">戰鬥機模式</a>
+      <a href="/stats.html">學習統計</a>
+    </nav>
+    <span class="spacer"></span>
+    <label>主題 <select id="theme"></select></label>
+  </header>
+
+  <main>
+    <div class="hud">
+      <span>分數 <span id="score">0</span></span>
+      <span>生命 <span id="lives">❤❤❤</span></span>
+      <span>等級 <span id="level">1</span></span>
+      <span class="muted" style="color:inherit">← → 移動 · 空白鍵 發射 · P 暫停</span>
+    </div>
+    <div class="game-wrap">
+      <canvas id="game" width="800" height="560"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="ov-title">🚀 戰鬥機模式</h2>
+        <div id="ov-body">下方會出現一個意思，擊落寫著<b>對應單字</b>的隕石！<br>打錯或讓正確隕石落地會損失一條命。</div>
+        <button id="ov-btn">開始（空白鍵）</button>
+      </div>
+    </div>
+    <div class="question"><img id="q-img" alt="" hidden><span id="question">&nbsp;</span></div>
+  </main>
+  <script type="module" src="/js/shooter.js"></script>
+</body>
+</html>

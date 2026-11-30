@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>背單字 - 配對模式</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>📚 背單字</h1>
+    <nav>
+      <a href="/">單字庫</a>
+      <a href="/match.html" class="active">配對模式</a>
+      <a href="/shooter.html">戰鬥機模式</a>
+      <a href="/stats.html">學習統計</a>
+    </nav>
+    <span class="spacer"></span>
+    <label>主題 <select id="theme"></select></label>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="row">
+        <label>列 <input type="number" id="rows" min="2" max="8" value="4" style="width:4em"></label>
+        ×
+        <label>行 <input type="number" id="cols" min="2" max="8" value="4" style="width:4em"></label>
+        <button id="start">開始 / 重新洗牌</button>
+        <span class="muted">點一張單字卡，再點它的意思配成一對。</span>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div class="hud">
+      <span>⏱ <span id="time">0</span> 秒</span>
+      <span>✅ <span id="pairs">0</span> / <span id="total">0</span></span>
+      <span>❌ <span id="errors">0</span></span>
+    </div>
+    <div class="board" id="board"></div>
+
+    <section class="panel overlay-result" id="result" hidden>
+      <h2>🎉 完成！</h2>
+      <p id="result-text"></p>
+      <button id="again">再來一局</button>
+      <a class="btn" href="/stats.html">看統計</a>
+    </section>
+  </main>
+  <script type="module" src="/js/match.js"></script>
+</body>
+</html>

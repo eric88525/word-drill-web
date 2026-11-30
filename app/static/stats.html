@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>背單字 - 學習統計</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>📚 背單字</h1>
+    <nav>
+      <a href="/">單字庫</a>
+      <a href="/match.html">配對模式</a>
+      <a href="/shooter.html">戰鬥機模式</a>
+      <a href="/stats.html" class="active">學習統計</a>
+    </nav>
+    <span class="spacer"></span>
+    <label>主題 <select id="theme"></select></label>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="row">
+        <h2 style="margin:0">學習統計</h2>
+        <span style="flex:1"></span>
+        <input type="search" id="search" placeholder="搜尋…">
+        <button class="danger" id="reset">重設統計</button>
+      </div>
+      <p class="muted" id="summary"></p>
+      <p class="muted">「出題權重」越高，這個字在練習中出現得越頻繁。答錯會提高權重，答對會降低權重。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-key="term">單字</th>
+              <th class="sortable" data-key="meaning">意思</th>
+              <th class="sortable num" data-key="correct_count">答對</th>
+              <th class="sortable num" data-key="wrong_count">答錯</th>
+              <th class="sortable num" data-key="accuracy">正確率</th>
+              <th class="sortable num" data-key="weight">出題權重</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/stats.js"></script>
+</body>
+</html>

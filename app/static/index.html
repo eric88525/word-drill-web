@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>背單字 - 單字庫</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>📚 背單字</h1>
+    <nav>
+      <a href="/" class="active">單字庫</a>
+      <a href="/match.html">配對模式</a>
+      <a href="/shooter.html">戰鬥機模式</a>
+      <a href="/stats.html">學習統計</a>
+    </nav>
+    <span class="spacer"></span>
+    <label>主題 <select id="theme"></select></label>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>開始練習</h2>
+      <div class="modes">
+        <a class="mode-card" href="/match.html">
+          <div class="icon">🧩</div>
+          <h3>配對模式</h3>
+          <div class="muted">自訂多宮格，把單字和意思配成一對</div>
+        </a>
+        <a class="mode-card" href="/shooter.html">
+          <div class="icon">🚀</div>
+          <h3>戰鬥機模式</h3>
+          <div class="muted">左右移動、空白鍵發射，擊落正確的單字隕石</div>
+        </a>
+        <a class="mode-card" href="/stats.html">
+          <div class="icon">📊</div>
+          <h3>學習統計</h3>
+          <div class="muted">每個單字答對 / 答錯幾次</div>
+        </a>
+      </div>
+      <p class="muted" id="count-hint"></p>
+    </section>
+
+    <section class="panel">
+      <h2>匯入 CSV</h2>
+      <div class="dropzone" id="dropzone">
+        <p>把 CSV 檔拖到這裡，或 <label class="btn">選擇檔案<input type="file" id="file" accept=".csv,text/csv" hidden></label></p>
+        <p class="muted">格式：每列 <code>單字,意思</code>，可加第三欄圖片網址（例：<code>猫,貓,https://…/cat.jpg</code>），UTF-8 編碼，第一列標題可有可無。重複的單字會自動略過。</p>
+      </div>
+      <div class="msg" id="import-msg"></div>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <h2 style="margin:0">單字列表 <span class="muted" id="total"></span></h2>
+        <span class="spacer" style="flex:1"></span>
+        <input type="search" id="search" placeholder="搜尋…">
+        <button class="danger" id="clear-all">全部刪除</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>單字</th><th>意思</th><th title="點擊選圖，或把圖片拖到格子上">圖片</th><th></th></tr></thead>
+          <tbody id="word-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <input type="file" id="img-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+  <script type="module" src="/js/library.js"></script>
+</body>
+</html>
