@@ -15,7 +15,7 @@
 
 其他：
 
-- **單字庫**：匯入 / 匯出 CSV，可排序、搜尋、選取複製文字，有單字、發音、意思三欄，每個字可以附一張圖片。
+- **單字庫**：匯入 / 匯出 CSV，可排序、搜尋、選取複製文字，有單字、發音、意思三欄，每個字可以附一張圖片；上方「開始練習」區塊可收折（會記住）。
 - **學習統計**：每個字的答對、答錯次數、正確率與出題權重，可排序、搜尋、歸零。
 - **背景主題**：森林、沙漠、宇宙、海洋、櫻花、雪地，全站共用並會記住選擇。
 - **音效**：擊落隕石、配對成功、配對失敗都有音效（瀏覽器即時合成，不需音效檔）。
@@ -91,10 +91,20 @@ term,meaning,image,reading
 
 | 資料 | 存放位置（Docker volume） |
 |---|---|
-| 單字與答題統計 | `db_data`（MariaDB） |
+| 單字、發音與答題統計 | `db_data`（MariaDB） |
 | 上傳的圖片 | `images` |
 
 `docker compose down` 不會刪除資料；要整個清空用 `docker compose down -v`。資料庫密碼等設定見 `.env.example`。
+
+**從舊版升級**：直接 `docker compose up --build -d` 即可。啟動時會自動補上新欄位（圖片、發音），並把舊資料裡「こえ (koe)」這種單字拆成單字「こえ」和發音「koe」；統計次數和圖片不受影響。建議升級前先備份：
+
+```powershell
+docker compose exec db sh -c 'mariadb-dump -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" > /tmp/backup.sql'
+```
+
+```powershell
+docker compose cp db:/tmp/backup.sql backup.sql
+```
 
 ## 技術架構
 
@@ -109,8 +119,8 @@ term,meaning,image,reading
 docker-compose.yml       MariaDB + app 兩個容器
 app/
   Dockerfile             兩階段建置：Node 建置前端 → Python 映像提供 API 與網頁
-  main.py                FastAPI：匯入 CSV、單字 / 圖片 / 統計 API、加權抽題
-  db.py                  MariaDB 連線與建表
+  main.py                FastAPI：匯入 CSV、單字 / 圖片 / 統計 API、加權抽題、發音拆分
+  db.py                  MariaDB 連線、建表與欄位升級
 web/
   src/App.tsx            版面、主題、路由
   src/pages/             Library、Match、Shooter（含打字防衛）、Flash、Stats
@@ -126,9 +136,9 @@ sample/words.csv         範例單字
 
 | 方法 | 路徑 | 用途 |
 |---|---|---|
-| `GET` | `/api/words` | 全部單字（含統計、權重、圖片網址） |
+| `GET` | `/api/words` | 全部單字（含發音、統計、權重、圖片網址） |
 | `GET` | `/api/words/pick?n=8` | 依權重抽 n 個不重複的字 |
-| `POST` | `/api/import` | 上傳 CSV（multipart `file`） |
+| `POST` | `/api/import` | 上傳 CSV（multipart `file`，欄位：單字, 意思, 圖片網址, 發音） |
 | `POST` | `/api/words/{id}/result` | 記錄作答 `{"correct": true}` |
 | `POST` / `DELETE` | `/api/words/{id}/image` | 上傳 / 移除圖片 |
 | `DELETE` | `/api/words/{id}`、`/api/words` | 刪除一個 / 全部單字 |
