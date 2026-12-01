@@ -52,16 +52,17 @@ docker compose down
 
 | 第 1 欄 | 第 2 欄 | 第 3 欄（可不填） | 第 4 欄（可不填） |
 |---|---|---|---|
-| 單字 | 中文意思 | 圖片網址 | 發音 |
+| 單字 | 中文意思 | 發音 | 圖片網址 |
 
 ```csv
-term,meaning,image,reading
-猫,貓,https://example.com/cat.jpg,neko
-食べる,吃,,taberu
+term,meaning,reading,image
+猫,貓,neko,https://example.com/cat.jpg
+食べる,吃,taberu
 高い,高的；貴的
 ```
 
-- **發音**：有填的話，遊戲裡會顯示成「猫 (neko)」；沒填就只顯示「猫」。舊格式「こえ (koe),聲音」沒有第 4 欄時，會自動拆成單字「こえ」和發音「koe」。
+- **發音**：有填的話，遊戲裡會顯示成「猫 (neko)」；沒填就只顯示「猫」。沒有發音欄時，舊格式「こえ (koe),聲音」會自動拆成單字「こえ」和發音「koe」。
+- **舊檔案照樣能匯入**：第 3、4 欄是看內容判斷的，以 `http://` 或 `https://` 開頭的就是圖片網址，另一欄是發音。所以舊順序（圖片在第 3 欄）的檔案也不用改。
 - 用 Excel 編輯後，請「另存新檔 → **CSV UTF-8（逗號分隔）**」，否則中文會變亂碼。
 - 第一列放標題或直接放單字都可以。
 - **中文意思重複的會略過**：和資料庫已有的單字相同，或同一個檔案裡出現第二次，都不會再匯入。
@@ -71,7 +72,7 @@ term,meaning,image,reading
 
 圖片只出現在中文那一側：配對的中文卡、戰鬥機的題目列、閃卡正面。日文那側不放圖，免得看圖就能找到答案。
 
-- CSV 第 3 欄的網址會在匯入時下載存到本機；單字已經有圖片時不會被覆蓋。
+- CSV 第 4 欄的網址會在匯入時下載存到本機；單字已經有圖片時不會被覆蓋。
 - 也可以在單字庫的「圖片」欄點選或拖曳上傳、替換、移除。支援 PNG / JPG / GIF / WebP，上限 5 MB。
 
 ## 遊戲細節
@@ -149,7 +150,7 @@ docs/screenshots/        README 用的畫面截圖
 |---|---|---|
 | `GET` | `/api/words` | 全部單字（含發音、統計、權重、圖片網址） |
 | `GET` | `/api/words/pick?n=8` | 依權重抽 n 個不重複的字 |
-| `POST` | `/api/import` | 上傳 CSV（multipart `file`，欄位：單字, 意思, 圖片網址, 發音） |
+| `POST` | `/api/import` | 上傳 CSV（multipart `file`，欄位：單字, 意思, 發音, 圖片網址） |
 | `POST` | `/api/words/{id}/result` | 記錄作答 `{"correct": true}` |
 | `POST` / `DELETE` | `/api/words/{id}/image` | 上傳 / 移除圖片 |
 | `DELETE` | `/api/words/{id}`、`/api/words` | 刪除一個 / 全部單字 |

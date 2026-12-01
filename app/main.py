@@ -34,6 +34,14 @@ assert split_reading("こえ (koe)") == ("こえ", "koe") and split_reading("き
 assert split_reading("猫") == ("猫", None) and split_reading("(x)") == ("(x)", None)
 
 
+def _check_parse():
+    new = "猫,貓,neko,https://x/cat.png\n犬,狗,inu\n"
+    old = "猫,貓,https://x/cat.png,neko\nこえ (koe),聲音\n"
+    want = [("猫", "貓", "https://x/cat.png", "neko")]
+    assert parse_csv(new.encode())[0] == want + [("犬", "狗", None, "inu")]
+    assert parse_csv(old.encode())[0] == want + [("こえ", "聲音", None, "koe")]
+
+
 def migrate_readings():
     """One-time cleanup: move a trailing '(reading)' out of existing terms into the reading column."""
     for w in db.query("SELECT id, term FROM words WHERE reading IS NULL AND (term LIKE %s OR term LIKE %s)", ("%(%", "%（%")):
@@ -58,8 +66,9 @@ app = FastAPI(title="Vocab Trainer", lifespan=lifespan)
 def parse_csv(raw: bytes):
     """Return ([(term, meaning, image_url, reading), ...], invalid_row_count). Skips blank rows and a header row.
 
-    Columns: term, meaning, image URL (optional), reading (optional). Without a reading column,
-    an old-style term like 'こえ (koe)' is split into term and reading."""
+    Columns: term, meaning, reading (optional), image URL (optional). Columns 3-4 are told apart by
+    content (the one starting with http(s):// is the image), so older term,meaning,image[,reading]
+    files still import. Without a reading, an old-style term like 'こえ (koe)' is split."""
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -74,10 +83,15 @@ def parse_csv(raw: bytes):
             continue
         if i == 0 and cells[0].lower() in HEADER_WORDS and cells[1].lower() in HEADER_WORDS:
             continue
-        url = cells[2] if len(cells) > 2 and cells[2] else None
-        term, reading = (cells[0], cells[3]) if len(cells) > 3 and cells[3] else split_reading(cells[0])
+        extra = [c for c in cells[2:4] if c]
+        url = next((c for c in extra if c.lower().startswith(("http://", "https://"))), None)
+        reading = next((c for c in extra if c is not url), None)
+        term, reading = (cells[0], reading) if reading else split_reading(cells[0])
         rows.append((term[:255], cells[1][:255], url, reading[:255] if reading else None))
     return rows, bad
+
+
+_check_parse()
 
 
 def save_image(raw: bytes) -> str:

@@ -30,7 +30,7 @@ const MODES = [
   ["#/stats", "📊", "學習統計", "每個單字答對 / 答錯幾次"],
 ];
 
-const CSV_HELP = "每列：單字,中文意思,圖片網址,發音（第 3、4 欄可不填）\n舊格式「こえ (koe),聲音」會自動拆成單字和發音。\n用 Excel 編輯後請「另存新檔 → CSV UTF-8（逗號分隔）」，否則中文會變亂碼。\n中文意思和已有單字重複的會自動略過。";
+const CSV_HELP = "每列：單字,中文意思,發音,圖片網址（第 3、4 欄可不填）\n舊格式「こえ (koe),聲音」會自動拆成單字和發音。\n用 Excel 編輯後請「另存新檔 → CSV UTF-8（逗號分隔）」，否則中文會變亂碼。\n中文意思和已有單字重複的會自動略過。";
 
 export default function Library() {
   const [words, setWords] = useState<Word[]>([]);
@@ -90,7 +90,7 @@ export default function Library() {
   /** Export the rows currently shown (search + sort applied) in the same format the importer reads. */
   function exportCsv() {
     const csv = grid.current?.api.getDataAsCsv({
-      columnKeys: ["term", "meaning", "image", "reading"],
+      columnKeys: ["term", "meaning", "reading", "image"],
       processHeaderCallback: (p) => p.column.getColId(),
       processCellCallback: (p) => (p.column.getColId() === "image" ? (p.value ? new URL(p.value, location.href).href : "") : p.value),
     });
