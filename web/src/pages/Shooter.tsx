@@ -3,7 +3,7 @@ import { Picker } from "@/components/Picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createShooter, MAX_LIVES, type Hud } from "@/game/shooter";
-import { api, store, type Word } from "@/lib/api";
+import { api, label, store, type Word } from "@/lib/api";
 
 const SPEEDS = { 1: "★ 最快", 2: "★★ 快", 3: "★★★ 普通", 4: "★★★★ 慢", 5: "★★★★★ 最慢" };
 type Overlay = { title: string; body?: string; missed?: Word[]; button?: string } | null;
@@ -70,7 +70,7 @@ export default function Shooter({ typing = false }: { typing?: boolean }) {
             {overlay.body && <p className="max-w-md">{overlay.body}</p>}
             {!!overlay.missed?.length && (
               <div>需要再複習的單字：
-                <ul className="max-h-48 list-disc overflow-auto pl-5 text-left">{overlay.missed.map((w) => <li key={w.id}>{w.term} — {w.meaning}</li>)}</ul>
+                <ul className="max-h-48 list-disc overflow-auto pl-5 text-left">{overlay.missed.map((w) => <li key={w.id}>{label(w)} — {w.meaning}</li>)}</ul>
               </div>
             )}
             {overlay.button && (

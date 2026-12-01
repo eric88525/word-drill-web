@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS words (
   id INT AUTO_INCREMENT PRIMARY KEY,
   term VARCHAR(255) NOT NULL,
   meaning VARCHAR(255) NOT NULL,
+  reading VARCHAR(255) NULL,
   correct_count INT NOT NULL DEFAULT 0,
   wrong_count INT NOT NULL DEFAULT 0,
   last_seen_at TIMESTAMP NULL,
@@ -43,11 +44,11 @@ def execute(sql, params=()):
 
 
 def insert_many(rows):
-    """Insert (term, meaning) pairs, skipping duplicates. Returns number inserted."""
+    """Insert (term, meaning, reading) rows, skipping duplicates. Returns number inserted."""
     if not rows:
         return 0
     with connect() as conn, conn.cursor() as cur:
-        return cur.executemany("INSERT IGNORE INTO words (term, meaning) VALUES (%s, %s)", rows)
+        return cur.executemany("INSERT IGNORE INTO words (term, meaning, reading) VALUES (%s, %s, %s)", rows)
 
 
 def init(retries=30):
@@ -57,6 +58,7 @@ def init(retries=30):
             execute(SCHEMA)
             # Upgrade databases created before images existed.
             execute("ALTER TABLE words ADD COLUMN IF NOT EXISTS image VARCHAR(64) NULL")
+            execute("ALTER TABLE words ADD COLUMN IF NOT EXISTS reading VARCHAR(255) NULL AFTER meaning")
             return
         except pymysql.err.OperationalError:
             if attempt == retries - 1:

@@ -2,6 +2,7 @@ import csv
 import io
 import os
 import random
+import re
 import urllib.request
 import uuid
 from contextlib import asynccontextmanager
@@ -10,20 +11,44 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from pymysql.err import IntegrityError
 
 import db
 
 HEADER_WORDS = {"term", "meaning", "word", "a", "b", "單字", "意思", "单词", "意味"}
-COLS = "id, term, meaning, correct_count, wrong_count, last_seen_at, image"
+COLS = "id, term, meaning, reading, correct_count, wrong_count, last_seen_at, image"
+READING_RE = re.compile(r"^(.*?)\s*[(（]([^)）]+)[)）]\s*$")
 IMAGE_DIR = Path(os.getenv("IMAGE_DIR", "images"))
 IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 MAX_IMAGE = 5 * 1024 * 1024
 MAGIC = {b"\x89PNG": ".png", b"\xff\xd8\xff": ".jpg", b"GIF8": ".gif", b"RIFF": ".webp"}
 
 
+def split_reading(term: str):
+    """'こえ (koe)' -> ('こえ', 'koe'); a term without a trailing (…) is returned unchanged with no reading."""
+    m = READING_RE.match(term)
+    return (m[1], m[2].strip()) if m and m[1] else (term, None)
+
+
+assert split_reading("こえ (koe)") == ("こえ", "koe") and split_reading("きゅうな（kyuu na）") == ("きゅうな", "kyuu na")
+assert split_reading("猫") == ("猫", None) and split_reading("(x)") == ("(x)", None)
+
+
+def migrate_readings():
+    """One-time cleanup: move a trailing '(reading)' out of existing terms into the reading column."""
+    for w in db.query("SELECT id, term FROM words WHERE reading IS NULL AND (term LIKE %s OR term LIKE %s)", ("%(%", "%（%")):
+        term, reading = split_reading(w["term"])
+        if reading:
+            try:
+                db.execute("UPDATE words SET term = %s, reading = %s WHERE id = %s", (term, reading, w["id"]))
+            except IntegrityError:
+                pass  # the same word without a reading already exists; leave this one as it was
+
+
 @asynccontextmanager
 async def lifespan(_app):
     db.init()
+    migrate_readings()
     yield
 
 
@@ -31,7 +56,10 @@ app = FastAPI(title="Vocab Trainer", lifespan=lifespan)
 
 
 def parse_csv(raw: bytes):
-    """Return ([(term, meaning, image_url_or_None), ...], invalid_row_count). Skips blank rows and a header row."""
+    """Return ([(term, meaning, image_url, reading), ...], invalid_row_count). Skips blank rows and a header row.
+
+    Columns: term, meaning, image URL (optional), reading (optional). Without a reading column,
+    an old-style term like 'こえ (koe)' is split into term and reading."""
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -47,7 +75,8 @@ def parse_csv(raw: bytes):
         if i == 0 and cells[0].lower() in HEADER_WORDS and cells[1].lower() in HEADER_WORDS:
             continue
         url = cells[2] if len(cells) > 2 and cells[2] else None
-        rows.append((cells[0][:255], cells[1][:255], url))
+        term, reading = (cells[0], cells[3]) if len(cells) > 3 and cells[3] else split_reading(cells[0])
+        rows.append((term[:255], cells[1][:255], url, reading[:255] if reading else None))
     return rows, bad
 
 
@@ -112,13 +141,13 @@ def import_csv(file: UploadFile):  # sync on purpose: image downloads block, so 
     # Skip rows whose meaning already exists in the DB or earlier in this file.
     seen = {r["meaning"] for r in db.query("SELECT meaning FROM words")}
     new_rows = []
-    for term, meaning, _ in rows:
+    for term, meaning, _, reading in rows:
         if meaning not in seen:
             seen.add(meaning)
-            new_rows.append((term, meaning))
+            new_rows.append((term, meaning, reading))
     inserted = db.insert_many(new_rows)
     ok = failed = 0
-    for term, meaning, url in rows:
+    for term, meaning, url, _ in rows:
         if not url:
             continue
         found = db.query("SELECT id, image FROM words WHERE term = %s AND meaning = %s", (term, meaning))

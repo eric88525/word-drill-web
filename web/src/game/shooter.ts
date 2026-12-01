@@ -1,4 +1,4 @@
-import { api, shuffle, type Word } from "@/lib/api";
+import { api, label as wordLabel, shuffle, type Word } from "@/lib/api";
 import { sfx } from "@/lib/sfx";
 
 export const SPEED_MULT: Record<string, number> = { 1: 1.8, 2: 1.35, 3: 1, 4: 0.75, 5: 0.5 }; // 1★ fastest … 5★ slowest
@@ -173,7 +173,7 @@ export function createShooter(canvas: HTMLCanvasElement, opts: {
     ctx.beginPath(); ctx.arc(14, 10, 7, 0, Math.PI * 2); ctx.arc(-16, 14, 5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    const label = m.word.term;
+    const label = wordLabel(m.word);
     let size = 24;
     ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`;
     const maxW = RADIUS * 2 - 10, tw = ctx.measureText(label).width;

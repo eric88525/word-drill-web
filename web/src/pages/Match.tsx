@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { api, shuffle, store } from "@/lib/api";
+import { api, label, shuffle, store } from "@/lib/api";
 import { sfx } from "@/lib/sfx";
 
 type Tile = { key: string; id: number; side: "a" | "b"; text: string; img: string | null };
@@ -41,7 +41,7 @@ export default function Match() {
     if (words.length < 2) return setMsg({ text: "單字不夠，請先到單字庫匯入 CSV。", error: true });
     setMsg({ text: words.length < (r * c) / 2 ? `單字只有 ${words.length} 個，格子數已自動減少。` : "", error: false });
     setTiles(shuffle(words.flatMap((w) => [
-      { key: `${w.id}a`, id: w.id, side: "a" as const, text: w.term, img: null },
+      { key: `${w.id}a`, id: w.id, side: "a" as const, text: label(w), img: null },
       { key: `${w.id}b`, id: w.id, side: "b" as const, text: w.meaning, img: w.image_url },
     ])));
     setBoardCols(c);

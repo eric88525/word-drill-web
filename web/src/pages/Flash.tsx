@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { api, type Word } from "@/lib/api";
+import { api, label, type Word } from "@/lib/api";
 
 const ROUND = 20;
 
@@ -48,7 +48,7 @@ export default function Flash() {
         <CardContent className="space-y-3">
           <h2 className="text-2xl font-bold">這輪結束！</h2>
           <p>記得 {cards.length - forgot.length} / {cards.length} 個{forgot.length ? "，這些再多看幾眼：" : "，全部都記得！"}</p>
-          {forgot.length > 0 && <ul className="inline-block list-disc pl-5 text-left">{forgot.map((w) => <li key={w.id}>{w.term} — {w.meaning}</li>)}</ul>}
+          {forgot.length > 0 && <ul className="inline-block list-disc pl-5 text-left">{forgot.map((w) => <li key={w.id}>{label(w)} — {w.meaning}</li>)}</ul>}
           <div className="flex justify-center gap-2">
             <Button onClick={start}>再來一輪</Button>
             <Button variant="outline" render={<a href="#/stats" />}>看統計</Button>
@@ -66,7 +66,7 @@ export default function Flash() {
         <div className="text-3xl font-bold">{card.meaning}</div>
         {revealed ? (
           <>
-            <div className="text-4xl text-primary">{card.term}</div>
+            <div className="text-4xl text-primary">{label(card)}</div>
             <div className="flex gap-2">
               <Button variant="destructive" onClick={() => grade(false)}>✗ 忘了（←）</Button>
               <Button onClick={() => grade(true)}>✓ 記得（→）</Button>

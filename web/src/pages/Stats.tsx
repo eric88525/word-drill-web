@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { api, type Word } from "@/lib/api";
+import { api, label, type Word } from "@/lib/api";
 
 type Key = "term" | "meaning" | "correct_count" | "wrong_count" | "accuracy" | "weight";
 const COLS: [Key, string][] = [
@@ -29,7 +29,7 @@ export default function Stats() {
 
   const value = (w: Word) => (sort.key === "accuracy" ? accuracy(w) ?? -1 : w[sort.key]);
   const q = query.trim().toLowerCase();
-  const list = (q ? words.filter((w) => `${w.term} ${w.meaning}`.toLowerCase().includes(q)) : [...words]).sort((a, b) => {
+  const list = (q ? words.filter((w) => `${label(w)} ${w.meaning}`.toLowerCase().includes(q)) : [...words]).sort((a, b) => {
     const va = value(a), vb = value(b);
     if (typeof va === "string") return va.localeCompare(vb as string) * sort.dir;
     return ((va as number) - (vb as number)) * sort.dir || b.wrong_count - a.wrong_count;
@@ -69,7 +69,7 @@ export default function Stats() {
                 const a = accuracy(w);
                 return (
                   <TableRow key={w.id}>
-                    <TableCell>{w.term}</TableCell>
+                    <TableCell>{label(w)}</TableCell>
                     <TableCell>{w.meaning}</TableCell>
                     <TableCell className="text-right">{w.correct_count}</TableCell>
                     <TableCell className="text-right">{w.wrong_count}</TableCell>

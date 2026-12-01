@@ -2,12 +2,16 @@ export type Word = {
   id: number;
   term: string;
   meaning: string;
+  reading: string | null;
   correct_count: number;
   wrong_count: number;
   last_seen_at: string | null;
   image_url: string | null;
   weight: number;
 };
+
+/** How a word is shown in the games: "こえ (koe)" when it has a reading, otherwise just "こえ". */
+export const label = (w: Word) => (w.reading ? `${w.term} (${w.reading})` : w.term);
 
 export type ImportResult = { inserted: number; skipped: number; invalid: number; images_ok: number; images_failed: number };
 

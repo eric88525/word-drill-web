@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ClientSideRowModelModule, CsvExportModule, ModuleRegistry, QuickFilterModule, themeQuartz, type ColDef, type ICellRendererParams,
+  CellStyleModule, ClientSideRowModelModule, CsvExportModule, ModuleRegistry, QuickFilterModule, themeQuartz, type ColDef, type ICellRendererParams,
 } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { api, store, type Word } from "@/lib/api";
 
 // Only what this table uses: the full community bundle triples the JS size.
-ModuleRegistry.registerModules([ClientSideRowModelModule, QuickFilterModule, CsvExportModule]);
+ModuleRegistry.registerModules([CellStyleModule, ClientSideRowModelModule, QuickFilterModule, CsvExportModule]);
 
 // Follow the app's shadcn tokens so the grid matches every theme, including dark.
 const gridTheme = themeQuartz.withParams({
@@ -30,7 +30,7 @@ const MODES = [
   ["#/stats", "📊", "學習統計", "每個單字答對 / 答錯幾次"],
 ];
 
-const CSV_HELP = "每列：單字,中文意思,圖片網址（第 3 欄可不填）\n用 Excel 編輯後請「另存新檔 → CSV UTF-8（逗號分隔）」，否則中文會變亂碼。\n中文意思和已有單字重複的會自動略過。";
+const CSV_HELP = "每列：單字,中文意思,圖片網址,發音（第 3、4 欄可不填）\n舊格式「こえ (koe),聲音」會自動拆成單字和發音。\n用 Excel 編輯後請「另存新檔 → CSV UTF-8（逗號分隔）」，否則中文會變亂碼。\n中文意思和已有單字重複的會自動略過。";
 
 export default function Library() {
   const [words, setWords] = useState<Word[]>([]);
@@ -90,8 +90,8 @@ export default function Library() {
   /** Export the rows currently shown (search + sort applied) in the same format the importer reads. */
   function exportCsv() {
     const csv = grid.current?.api.getDataAsCsv({
-      columnKeys: ["term", "meaning", "image"],
-      processHeaderCallback: (p) => ({ term: "term", meaning: "meaning", image: "image" })[p.column.getColId()] ?? "",
+      columnKeys: ["term", "meaning", "image", "reading"],
+      processHeaderCallback: (p) => p.column.getColId(),
       processCellCallback: (p) => (p.column.getColId() === "image" ? (p.value ? new URL(p.value, location.href).href : "") : p.value),
     });
     if (!csv) return;
@@ -104,13 +104,14 @@ export default function Library() {
 
   // Handlers only use stable setters/refs, so the column defs can be built once.
   const columns = useMemo<ColDef<Word>[]>(() => [
-    { field: "term", headerName: "單字", flex: 1, minWidth: 120 },
-    { field: "meaning", headerName: "意思", flex: 1, minWidth: 120 },
+    { field: "term", headerName: "單字", flex: 1, minWidth: 110 },
+    { field: "reading", headerName: "發音", flex: 1, minWidth: 100 },
+    { field: "meaning", headerName: "意思", flex: 1, minWidth: 110 },
     {
-      colId: "image", headerName: "圖片", width: 90, sortable: false,
+      colId: "image", headerName: "圖片", width: 90, sortable: false, cellStyle: { display: "flex", alignItems: "center" },
       valueGetter: (p) => p.data?.image_url,
       cellRenderer: ({ data: w }: ICellRendererParams<Word>) => w && (
-        <div className="flex h-full items-center" title="點擊選圖（可替換），或把圖片拖到這裡"
+        <div className="flex items-center" title="點擊選圖（可替換），或把圖片拖到這裡"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); setImage(w.id, e.dataTransfer.files[0]); }}>
           {w.image_url ? (
@@ -126,7 +127,7 @@ export default function Library() {
       ),
     },
     {
-      headerName: "", width: 64, sortable: false,
+      headerName: "", width: 64, sortable: false, cellStyle: { display: "flex", alignItems: "center" },
       cellRenderer: ({ data: w }: ICellRendererParams<Word>) => w && (
         <Button variant="ghost" size="sm" aria-label="刪除單字" onClick={() => removeWord(w.id)}>✕</Button>
       ),
@@ -174,6 +175,8 @@ export default function Library() {
             rowData={words}
             columnDefs={columns}
             getRowId={(p) => String(p.data.id)}
+            enableCellTextSelection
+            ensureDomOrder
             quickFilterText={query}
             rowHeight={48}
             overlayNoRowsTemplate="還沒有單字，先匯入 CSV 吧！"
