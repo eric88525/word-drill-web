@@ -6,7 +6,7 @@ import { AgGridReact } from "ag-grid-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { api, type Word } from "@/lib/api";
+import { api, store, type Word } from "@/lib/api";
 
 // Only what this table uses: the full community bundle triples the JS size.
 ModuleRegistry.registerModules([ClientSideRowModelModule, QuickFilterModule, CsvExportModule]);
@@ -136,8 +136,13 @@ export default function Library() {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader><CardTitle>開始練習</CardTitle></CardHeader>
-        <CardContent>
+        <details className="group" open={store.get("practiceOpen") !== "0"}
+          onToggle={(e) => store.set("practiceOpen", e.currentTarget.open ? "1" : "0")}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-6 select-none [&::-webkit-details-marker]:hidden">
+            <span className="inline-block text-muted-foreground transition group-open:rotate-90">▶</span>
+            <CardTitle>開始練習</CardTitle>
+          </summary>
+        <CardContent className="pt-4">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
             {MODES.map(([href, icon, title, desc]) => (
               <a key={href} href={href} className="rounded-xl border bg-background/60 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
@@ -149,6 +154,7 @@ export default function Library() {
           </div>
           {words.length < 4 && <p className="mt-3 text-sm text-muted-foreground">⚠ 單字至少需要 4 個才能玩戰鬥機模式，請先匯入 CSV。</p>}
         </CardContent>
+        </details>
       </Card>
 
       <Card>
