@@ -1,4 +1,4 @@
-import { api, label as wordLabel, shuffle, type Word } from "@/lib/api";
+import { api, shuffle, type Word } from "@/lib/api";
 import { sfx } from "@/lib/sfx";
 
 export const SPEED_MULT: Record<string, number> = { 1: 1.8, 2: 1.35, 3: 1, 4: 0.75, 5: 0.5 }; // 1★ fastest … 5★ slowest
@@ -173,17 +173,21 @@ export function createShooter(canvas: HTMLCanvasElement, opts: {
     ctx.beginPath(); ctx.arc(14, 10, 7, 0, Math.PI * 2); ctx.arc(-16, 14, 5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    const label = wordLabel(m.word);
-    let size = 24;
-    ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`;
-    const maxW = RADIUS * 2 - 10, tw = ctx.measureText(label).width;
-    if (tw > maxW) { size = Math.max(10, Math.floor((size * maxW) / tw)); ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`; }
+    // Word on top, reading smaller underneath, so "ちょっと (chotto)" stays readable on a small meteor.
+    const { term, reading } = m.word;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,0.75)";
-    ctx.strokeText(label, 0, 1);
-    ctx.fillStyle = "#fff";
-    ctx.fillText(label, 0, 1);
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,0.75)"; ctx.fillStyle = "#fff";
+    if (reading) { drawFitted(term, 22, -8); drawFitted(reading, 14, 14); }
+    else drawFitted(term, 24, 1);
     ctx.restore();
+  }
+
+  function drawFitted(text: string, size: number, y: number) {
+    ctx.font = `bold ${size}px "Noto Sans JP", sans-serif`;
+    const maxW = RADIUS * 2 - 10, tw = ctx.measureText(text).width;
+    if (tw > maxW) ctx.font = `bold ${Math.max(10, Math.floor((size * maxW) / tw))}px "Noto Sans JP", sans-serif`;
+    ctx.strokeText(text, 0, y);
+    ctx.fillText(text, 0, y);
   }
 
   function draw() {

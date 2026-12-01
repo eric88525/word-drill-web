@@ -20,6 +20,16 @@
 - **背景主題**：森林、沙漠、宇宙、海洋、櫻花、雪地，全站共用並會記住選擇。
 - **音效**：擊落隕石、配對成功、配對失敗都有音效（瀏覽器即時合成，不需音效檔）。
 
+## 畫面
+
+| 單字庫（森林） | 配對（櫻花） |
+|---|---|
+| ![單字庫](docs/screenshots/library.jpg) | ![配對模式](docs/screenshots/match.jpg) |
+| **戰鬥機（宇宙）** | **打字防衛（沙漠）** |
+| ![戰鬥機模式](docs/screenshots/shooter.jpg) | ![打字防衛](docs/screenshots/typing.jpg) |
+| **閃卡（海洋）** | **學習統計（雪地）** |
+| ![閃卡](docs/screenshots/flash.jpg) | ![學習統計](docs/screenshots/stats.jpg) |
+
 ## 快速開始
 
 只需要安裝 [Docker Desktop](https://www.docker.com/products/docker-desktop/)，不用另外裝 Python 或 Node.js。
@@ -128,6 +138,7 @@ web/
   src/lib/               API 呼叫、音效
   src/components/ui/     shadcn 元件
 sample/words.csv         範例單字
+docs/screenshots/        README 用的畫面截圖
 ```
 
 各頁網址：`#/`（單字庫）、`#/match`、`#/shooter`、`#/type`、`#/flash`、`#/stats`。
