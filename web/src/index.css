@@ -192,3 +192,38 @@ body[data-theme="snow"] {
 
 @keyframes shake { 0%, 100% { translate: 0; } 25% { translate: -6px; } 75% { translate: 6px; } }
 .shake { animation: shake .35s; }
+
+/* ---------- Fruit shop ---------- */
+.fruit-shop { overflow: hidden; background: linear-gradient(#fffaf0, #fde7c4); }
+.fruit-shop .awning {
+  height: 44px;
+  background: repeating-linear-gradient(90deg, #e4574c 0 44px, #fff7ee 44px 88px);
+  -webkit-mask: radial-gradient(22px 12px at 22px 100%, #0000 98%, #000) 0 0 / 44px 100%;
+          mask: radial-gradient(22px 12px at 22px 100%, #0000 98%, #000) 0 0 / 44px 100%;
+}
+.fruit-shop .counter { background: linear-gradient(#c58a4f, #8a5423); border-top: 12px solid #6e3f17; }
+/* Kitchen knife cursor, hotspot at the blade tip. */
+.knife-cursor, .knife-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M3 3 L27 19 L21 25 Z' fill='%23e5e7eb' stroke='%23475569' stroke-width='1.5'/%3E%3Cpath d='M22 21 L37 34 L33 38 L19 25 Z' fill='%238b5a2b' stroke='%233b2412'/%3E%3C/svg%3E") 3 3, crosshair;
+}
+.fruit { transition: transform .15s; }
+.fruit:hover .fruit-body { transform: translateY(-6px) rotate(-4deg); }
+.fruit-body { position: relative; display: block; width: 1.3em; height: 1.1em; text-align: center; font-size: 7rem; line-height: 1; transition: transform .15s; }
+.fruit-body .half { position: absolute; inset: 0; transition: transform .6s ease-in, opacity .6s ease-in; }
+.fruit-body .half.l { clip-path: inset(0 50% 0 0); }
+.fruit-body .half.r { clip-path: inset(0 0 0 50%); }
+.fruit.cut .half.l { transform: translate(-35%, 45%) rotate(-35deg); opacity: 0; }
+.fruit.cut .half.r { transform: translate(35%, 45%) rotate(35deg); opacity: 0; }
+.fruit-body .slash {
+  position: absolute; left: -10%; top: 48%; width: 120%; height: 5px; border-radius: 9999px;
+  background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px #ffe066; transform: rotate(-35deg) scaleX(0); opacity: 0;
+}
+.fruit.cut .slash { animation: slash .3s ease-out; }
+@keyframes slash { 0% { transform: rotate(-35deg) scaleX(0); opacity: 1; } 60% { transform: rotate(-35deg) scaleX(1); opacity: 1; } 100% { transform: rotate(-35deg) scaleX(1); opacity: 0; } }
+.fruit .sign {
+  min-width: 8rem; padding: .4rem 1rem; border-radius: .5rem; font-size: 1.35rem; font-weight: 700; color: #3b2412;
+  background: #f5deb3; border: 3px solid #6e3f17; box-shadow: 0 3px 0 #4a2a10;
+}
+.fruit .sign.wrong { background: #fecaca; border-color: #b91c1c; color: #7f1d1d; }
+.fruit.answer .sign { background: #bbf7d0; border-color: #15803d; color: #14532d; animation: pulse-answer .5s ease-in-out 3; }
+@keyframes pulse-answer { 50% { transform: scale(1.08); } }

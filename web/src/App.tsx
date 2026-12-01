@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Picker } from "@/components/Picker";
 import { store } from "@/lib/api";
 import Flash from "@/pages/Flash";
+import Fruit from "@/pages/Fruit";
 import Library from "@/pages/Library";
 import Match from "@/pages/Match";
 import Shooter from "@/pages/Shooter";
@@ -16,6 +17,7 @@ const ROUTES: Record<string, [string, () => ReactNode]> = {
   shooter: ["戰鬥機模式", () => <Shooter key="shoot" />],
   flash: ["閃卡", () => <Flash />],
   type: ["打字防衛", () => <Shooter key="type" typing />],
+  fruit: ["水果店", () => <Fruit />],
   stats: ["學習統計", () => <Stats />],
 };
 const currentRoute = () => { const r = location.hash.replace(/^#\/?/, ""); return r in ROUTES ? r : ""; };

@@ -36,6 +36,19 @@ export const sfx = {
     src.connect(f).connect(g).connect(a.destination);
     src.start();
   }),
+  /** Knife slice: a short high "swish" of filtered noise. */
+  slice: () => play((a) => {
+    const len = Math.floor(a.sampleRate * 0.15), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / len);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf;
+    f.type = "bandpass";
+    f.frequency.setValueAtTime(2500, a.currentTime);
+    f.frequency.exponentialRampToValueAtTime(6000, a.currentTime + 0.15);
+    g.gain.value = 0.5;
+    src.connect(f).connect(g).connect(a.destination);
+    src.start();
+  }),
   /** Correct pair: two rising chimes. */
   match: () => play((a) => { tone(a, 660, 0, 0.15, "sine", 0.25); tone(a, 990, 0.1, 0.25, "sine", 0.25); }),
   /** Wrong pair: a short falling buzz. */
